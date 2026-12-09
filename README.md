@@ -3,6 +3,7 @@
 **Validate, format and detect ID and tax numbers from Latin America, the US, Canada, Spain and Portugal.** It also normalizes and masks them. DUI, NIT, CUI, CURP, RFC, RUT, CPF, CNPJ (including the new alphanumeric one), CUIT, RUC, cédulas, SSN, ITIN, EIN, SIN, BN, DNI, NIE, NIF and more: 22 countries and 47 document types, in one small, dependency-free TypeScript library.
 
 [![CI](https://github.com/benzepeda/latam-ids/actions/workflows/ci.yml/badge.svg)](https://github.com/benzepeda/latam-ids/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/latam-ids.svg)](https://www.npmjs.com/package/latam-ids)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 ![Node 18+ · Deno · Bun · browsers](https://img.shields.io/badge/runs%20on-Node%2018%2B%20%C2%B7%20Deno%20%C2%B7%20Bun%20%C2%B7%20browsers-informational.svg)
@@ -16,10 +17,10 @@ Every sign-up, invoice or KYC form in Latin America (and in the US, Canada, Spai
 ## Install
 
 ```sh
-npm install github:benzepeda/latam-ids
+npm install latam-ids
 ```
 
-It is installed straight from GitHub (it is not published on npm); the package builds itself on install. ESM, CommonJS and TypeScript types are included. **Zero runtime dependencies.** No Node-only APIs in the library, so it also runs in browsers, Deno, Bun and edge runtimes.
+ESM, CommonJS and TypeScript types are included. **Zero runtime dependencies.** No Node-only APIs in the library, so it also runs in browsers, Deno, Bun and edge runtimes.
 
 ## Usage
 

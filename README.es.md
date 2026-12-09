@@ -1,5 +1,7 @@
 # latam-ids
 
+[![npm](https://img.shields.io/npm/v/latam-ids.svg)](https://www.npmjs.com/package/latam-ids)
+
 **Valida, formatea y detecta documentos de identidad y fiscales de Latinoamérica, Estados Unidos, Canadá, España y Portugal.** También los normaliza y enmascara. DUI, NIT, CUI, CURP, RFC, RUT, CPF, CNPJ (también el nuevo alfanumérico), CUIT, RUC, cédulas, SSN, ITIN, EIN, SIN, BN, DNI, NIE, NIF y más: 22 países y 47 tipos de documento, en una librería TypeScript pequeña y sin dependencias.
 
 **[Pruébala en vivo](https://benzepeda.github.io/latam-ids/)** · [Read in English](README.md) (documentación completa)
@@ -7,10 +9,10 @@
 ## Instalación
 
 ```sh
-npm install github:benzepeda/latam-ids
+npm install latam-ids
 ```
 
-Se instala directo desde GitHub (no está publicada en npm). Incluye ESM, CommonJS y tipos de TypeScript. Funciona en Node 18+, navegadores, Deno y Bun.
+Incluye ESM, CommonJS y tipos de TypeScript. Funciona en Node 18+, navegadores, Deno y Bun.
 
 ## Uso
 

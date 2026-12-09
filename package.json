@@ -9,32 +9,21 @@
     "type": "git",
     "url": "git+https://github.com/benzepeda/latam-ids.git"
   },
-  "homepage": "https://github.com/benzepeda/latam-ids#readme",
+  "homepage": "https://benzepeda.github.io/latam-ids/",
   "bugs": {
     "url": "https://github.com/benzepeda/latam-ids/issues"
   },
   "keywords": [
-    "latam",
-    "latin-america",
-    "validation",
-    "identity",
-    "tax-id",
-    "checksum",
-    "dui",
-    "nit",
+    "cpf",
     "curp",
+    "latin-america",
+    "national-id",
     "rfc",
     "rut",
-    "cpf",
-    "cnpj",
-    "cuit",
-    "ruc",
-    "cedula",
-    "ssn",
-    "ein",
-    "sin",
-    "nie",
-    "nif"
+    "tax-id",
+    "typescript",
+    "validation",
+    "zero-dependencies"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -306,5 +295,9 @@
     "typescript-eslint": "^8.18.0",
     "vite": "^6.3.5",
     "vitest": "^3.2.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
   }
 }
