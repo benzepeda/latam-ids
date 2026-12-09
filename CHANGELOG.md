@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- United States: SSN, ITIN and EIN (SSA and IRS rules; no check digit exists).
+- Canada: SIN and Business Number (Luhn check digit, RT/RP/RC/RM program accounts).
+- Spain: DNI, NIE and entity NIF (formerly CIF) with control letter or digit.
+- Portugal: NIF (people) and NIPC (entities) with module 11 check digit.
+- Sub-paths `latam-ids/us`, `/ca`, `/es` and `/pt`; the demo lists the new countries.
+
+### Changed
+
+- Description: "Validate, format and detect ID and tax numbers from Latin America, the US, Canada, Spain and Portugal."
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

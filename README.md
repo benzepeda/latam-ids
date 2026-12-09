@@ -1,6 +1,6 @@
 # latam-ids
 
-**Validate, normalize, format, mask and detect Latin American identity and tax documents.** DUI, NIT, CUI, CURP, RFC, RUT, CPF, CNPJ (including the new alphanumeric one), CUIT, RUC, cédulas and more: 18 countries and 37 document types, in one small, dependency-free TypeScript library.
+**Validate, format and detect ID and tax numbers from Latin America, the US, Canada, Spain and Portugal.** It also normalizes and masks them. DUI, NIT, CUI, CURP, RFC, RUT, CPF, CNPJ (including the new alphanumeric one), CUIT, RUC, cédulas, SSN, ITIN, EIN, SIN, BN, DNI, NIE, NIF and more: 22 countries and 47 document types, in one small, dependency-free TypeScript library.
 
 [![CI](https://github.com/benzepeda/latam-ids/actions/workflows/ci.yml/badge.svg)](https://github.com/benzepeda/latam-ids/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -11,7 +11,7 @@
 
 ## Why
 
-Every sign-up, invoice or KYC form in Latin America asks for a national ID or tax number, and each country writes, separates and checks them differently. latam-ids gives you one API for all of them, with the check-digit rules taken from official or widely documented sources, and honest about the ones that have no public check digit.
+Every sign-up, invoice or KYC form in Latin America (and in the US, Canada, Spain and Portugal) asks for a national ID or tax number, and each country writes, separates and checks them differently. latam-ids gives you one API for all of them, with the check-digit rules taken from official or widely documented sources, and honest about the ones that have no public check digit.
 
 ## Install
 
@@ -57,56 +57,68 @@ isValid("01234567-8"); // true: the type is detected (DUI)
 format("06140101901015", { type: "nit" }); // "0614-010190-101-5"
 ```
 
-Sub-paths: `latam-ids/ar`, `bo`, `br`, `cl`, `co`, `cr`, `do`, `ec`, `gt`, `hn`, `mx`, `ni`, `pa`, `pe`, `py`, `sv`, `uy`, `ve`.
+Sub-paths: `latam-ids/ar`, `bo`, `br`, `cl`, `co`, `cr`, `do`, `ec`, `gt`, `hn`, `mx`, `ni`, `pa`, `pe`, `py`, `sv`, `uy`, `ve`, and `latam-ids/us`, `ca`, `es`, `pt`.
 
 ## Countries and documents
 
 All examples are synthetic: they were built with each document's own rules from invented numbers, and are not anyone's real document.
 
-| Country                 | Document                                 | Type id           | Example (synthetic)      | Check digit |
-| ----------------------- | ---------------------------------------- | ----------------- | ------------------------ | :---------: |
-| El Salvador (SV)        | Unique Identity Document (DUI)           | `dui`             | `01234567-8`             |     yes     |
-| El Salvador (SV)        | Tax Identification Number (NIT)          | `nit`             | `0614-010190-101-5`      |     yes     |
-| El Salvador (SV)        | Taxpayer Registration Number (NRC)       | `nrc`             | `123456-7`               |     no      |
-| Guatemala (GT)          | Personal Identification Code (CUI / DPI) | `cui`             | `1234 56789 0101`        |     yes     |
-| Guatemala (GT)          | Tax Identification Number (NIT)          | `nit`             | `1234567-9`              |     yes     |
-| Honduras (HN)           | National Identification Document (DNI)   | `dni`             | `0801-1990-12345`        |     no      |
-| Honduras (HN)           | National Tax Registry (RTN)              | `rtn`             | `0801-1990-123456`       |     no      |
-| Nicaragua (NI)          | Identity card (cédula)                   | `cedula`          | `001-010190-0001N`       |     yes     |
-| Costa Rica (CR)         | Identity card (cédula física)            | `cedula`          | `1-0234-0567`            |     no      |
-| Costa Rica (CR)         | Legal entity ID (cédula jurídica)        | `cedula_juridica` | `3-101-123456`           |     no      |
-| Costa Rica (CR)         | Foreign resident ID (DIMEX)              | `dimex`           | `155812345678`           |     no      |
-| Costa Rica (CR)         | Special Tax Identification Number (NITE) | `nite`            | `4000123456`             |     no      |
-| Panama (PA)             | Identity card (cédula)                   | `cedula`          | `8-123-456`              |     no      |
-| Panama (PA)             | Taxpayer Registry (RUC)                  | `ruc`             | `1234567-1-123456 DV 12` |     no      |
-| Mexico (MX)             | Federal Taxpayer Registry (RFC)          | `rfc`             | `MAPR850315H50`          |     yes     |
-| Mexico (MX)             | Unique Population Registry Code (CURP)   | `curp`            | `MAPR850315HDFRRN05`     |     yes     |
-| Dominican Republic (DO) | Identity and electoral card (cédula)     | `cedula`          | `001-1234567-3`          |     yes     |
-| Dominican Republic (DO) | National Taxpayer Registry (RNC)         | `rnc`             | `1-01-23456-3`           |     yes     |
-| Colombia (CO)           | Citizenship card (cédula de ciudadanía)  | `cc`              | `1.023.456.789`          |     no      |
-| Colombia (CO)           | Tax Identification Number (NIT)          | `nit`             | `900.123.456-8`          |     yes     |
-| Venezuela (VE)          | Identity card (cédula)                   | `cedula`          | `V-12.345.678`           |     no      |
-| Venezuela (VE)          | Tax Information Registry (RIF)           | `rif`             | `J-12345678-4`           |     yes     |
-| Ecuador (EC)            | Identity card (cédula)                   | `cedula`          | `171234567-5`            |     yes     |
-| Ecuador (EC)            | Taxpayer Registry (RUC)                  | `ruc`             | `1791234561001`          |     yes     |
-| Peru (PE)               | National Identity Document (DNI)         | `dni`             | `12345678`               |     no      |
-| Peru (PE)               | Taxpayer Registry (RUC)                  | `ruc`             | `20123456786`            |     yes     |
-| Bolivia (BO)            | Identity card (CI)                       | `ci`              | `1234567`                |     no      |
-| Bolivia (BO)            | Tax Identification Number (NIT)          | `nit`             | `1023456789`             |     no      |
-| Chile (CL)              | Tax / national ID (RUT / RUN)            | `rut`             | `12.345.678-5`           |     yes     |
-| Argentina (AR)          | National Identity Document (DNI)         | `dni`             | `12.345.678`             |     no      |
-| Argentina (AR)          | Tax / labour ID (CUIT / CUIL)            | `cuit`            | `20-12345678-6`          |     yes     |
-| Uruguay (UY)            | Identity card (CI)                       | `ci`              | `1.234.567-2`            |     yes     |
-| Uruguay (UY)            | Tax Registry (RUT)                       | `rut`             | `211234560019`           |     yes     |
-| Paraguay (PY)           | Identity card (CI)                       | `ci`              | `1.234.567`              |     no      |
-| Paraguay (PY)           | Taxpayer Registry (RUC)                  | `ruc`             | `80012345-0`             |     yes     |
-| Brazil (BR)             | Individual Taxpayer Registry (CPF)       | `cpf`             | `123.456.789-09`         |     yes     |
-| Brazil (BR)             | Company Taxpayer Registry (CNPJ)         | `cnpj`            | `12.ABC.345/01DE-35`     |     yes     |
+| Country                 | Document                                         | Type id           | Example (synthetic)      | Check digit |
+| ----------------------- | ------------------------------------------------ | ----------------- | ------------------------ | :---------: |
+| El Salvador (SV)        | Unique Identity Document (DUI)                   | `dui`             | `01234567-8`             |     yes     |
+| El Salvador (SV)        | Tax Identification Number (NIT)                  | `nit`             | `0614-010190-101-5`      |     yes     |
+| El Salvador (SV)        | Taxpayer Registration Number (NRC)               | `nrc`             | `123456-7`               |     no      |
+| Guatemala (GT)          | Personal Identification Code (CUI / DPI)         | `cui`             | `1234 56789 0101`        |     yes     |
+| Guatemala (GT)          | Tax Identification Number (NIT)                  | `nit`             | `1234567-9`              |     yes     |
+| Honduras (HN)           | National Identification Document (DNI)           | `dni`             | `0801-1990-12345`        |     no      |
+| Honduras (HN)           | National Tax Registry (RTN)                      | `rtn`             | `0801-1990-123456`       |     no      |
+| Nicaragua (NI)          | Identity card (cédula)                           | `cedula`          | `001-010190-0001N`       |     yes     |
+| Costa Rica (CR)         | Identity card (cédula física)                    | `cedula`          | `1-0234-0567`            |     no      |
+| Costa Rica (CR)         | Legal entity ID (cédula jurídica)                | `cedula_juridica` | `3-101-123456`           |     no      |
+| Costa Rica (CR)         | Foreign resident ID (DIMEX)                      | `dimex`           | `155812345678`           |     no      |
+| Costa Rica (CR)         | Special Tax Identification Number (NITE)         | `nite`            | `4000123456`             |     no      |
+| Panama (PA)             | Identity card (cédula)                           | `cedula`          | `8-123-456`              |     no      |
+| Panama (PA)             | Taxpayer Registry (RUC)                          | `ruc`             | `1234567-1-123456 DV 12` |     no      |
+| Mexico (MX)             | Federal Taxpayer Registry (RFC)                  | `rfc`             | `MAPR850315H50`          |     yes     |
+| Mexico (MX)             | Unique Population Registry Code (CURP)           | `curp`            | `MAPR850315HDFRRN05`     |     yes     |
+| Dominican Republic (DO) | Identity and electoral card (cédula)             | `cedula`          | `001-1234567-3`          |     yes     |
+| Dominican Republic (DO) | National Taxpayer Registry (RNC)                 | `rnc`             | `1-01-23456-3`           |     yes     |
+| Colombia (CO)           | Citizenship card (cédula de ciudadanía)          | `cc`              | `1.023.456.789`          |     no      |
+| Colombia (CO)           | Tax Identification Number (NIT)                  | `nit`             | `900.123.456-8`          |     yes     |
+| Venezuela (VE)          | Identity card (cédula)                           | `cedula`          | `V-12.345.678`           |     no      |
+| Venezuela (VE)          | Tax Information Registry (RIF)                   | `rif`             | `J-12345678-4`           |     yes     |
+| Ecuador (EC)            | Identity card (cédula)                           | `cedula`          | `171234567-5`            |     yes     |
+| Ecuador (EC)            | Taxpayer Registry (RUC)                          | `ruc`             | `1791234561001`          |     yes     |
+| Peru (PE)               | National Identity Document (DNI)                 | `dni`             | `12345678`               |     no      |
+| Peru (PE)               | Taxpayer Registry (RUC)                          | `ruc`             | `20123456786`            |     yes     |
+| Bolivia (BO)            | Identity card (CI)                               | `ci`              | `1234567`                |     no      |
+| Bolivia (BO)            | Tax Identification Number (NIT)                  | `nit`             | `1023456789`             |     no      |
+| Chile (CL)              | Tax / national ID (RUT / RUN)                    | `rut`             | `12.345.678-5`           |     yes     |
+| Argentina (AR)          | National Identity Document (DNI)                 | `dni`             | `12.345.678`             |     no      |
+| Argentina (AR)          | Tax / labour ID (CUIT / CUIL)                    | `cuit`            | `20-12345678-6`          |     yes     |
+| Uruguay (UY)            | Identity card (CI)                               | `ci`              | `1.234.567-2`            |     yes     |
+| Uruguay (UY)            | Tax Registry (RUT)                               | `rut`             | `211234560019`           |     yes     |
+| Paraguay (PY)           | Identity card (CI)                               | `ci`              | `1.234.567`              |     no      |
+| Paraguay (PY)           | Taxpayer Registry (RUC)                          | `ruc`             | `80012345-0`             |     yes     |
+| Brazil (BR)             | Individual Taxpayer Registry (CPF)               | `cpf`             | `123.456.789-09`         |     yes     |
+| Brazil (BR)             | Company Taxpayer Registry (CNPJ)                 | `cnpj`            | `12.ABC.345/01DE-35`     |     yes     |
+| United States (US)      | Social Security Number (SSN)                     | `ssn`             | `123-45-6789`            |     no      |
+| United States (US)      | Individual Taxpayer Identification Number (ITIN) | `itin`            | `912-70-1234`            |     no      |
+| United States (US)      | Employer Identification Number (EIN)             | `ein`             | `12-3456789`             |     no      |
+| Canada (CA)             | Social Insurance Number (SIN)                    | `sin`             | `123 456 782`            |     yes     |
+| Canada (CA)             | Business Number (BN)                             | `bn`              | `123456782 RT 0001`      |     yes     |
+| Spain (ES)              | National Identity Document (DNI)                 | `dni`             | `12345678Z`              |     yes     |
+| Spain (ES)              | Foreigner Identity Number (NIE)                  | `nie`             | `X1234567L`              |     yes     |
+| Spain (ES)              | Tax ID of legal entities (NIF, formerly CIF)     | `cif`             | `B12345674`              |     yes     |
+| Portugal (PT)           | Tax Identification Number of a person (NIF)      | `nif`             | `123 456 789`            |     yes     |
+| Portugal (PT)           | Legal entity Identification Number (NIPC)        | `nipc`            | `501 234 560`            |     yes     |
 
 **Why some have no check digit.** The library only checks a check digit when the algorithm is published by the issuing agency or is widely documented and used (for example by [python-stdnum](https://github.com/arthurdejong/python-stdnum)). The documents marked "no" fall into two groups:
 
-- **No check digit exists:** Costa Rica's cédula física, cédula jurídica, DIMEX and NITE; Argentina's DNI; Colombia's cédula de ciudadanía; Venezuela's cédula. For these, the length, the allowed characters and the structure (province, class, prefix…) are checked.
+- **No check digit exists:** Costa Rica's cédula física, cédula jurídica, DIMEX and NITE; Argentina's DNI; Colombia's cédula de ciudadanía; Venezuela's cédula; the US SSN, ITIN and EIN. For the US numbers the SSA and IRS rules are applied: SSN area 000, 666 and 900-999, group 00 and serial 0000 are never issued; an ITIN starts with 9 and its 4th-5th digits are 50-65, 70-88, 90-92 or 94-99 (IRS Publication 4757); an EIN prefix must be one in the IRS list. For these, the length, the allowed characters and the structure (province, class, prefix…) are checked.
 - **No public algorithm we could confirm:** Honduras's DNI and RTN, Bolivia's CI and NIT, Paraguay's CI, Peru's DNI (the extra character printed on the card is not part of the number), El Salvador's NRC and the DV of Panama's RUC. The DGI computes Panama's DV with an algorithm that is not published in a form we could check against an official source, so the DV is accepted and kept but not verified. Nothing is guessed.
+
+**Spain and Portugal.** The control character of a Spanish entity NIF (formerly CIF) may be a digit or its letter: Orden EHA/451/2008 does not say which form each entity type uses and published sources conflict, so both are accepted. Portugal's NIF (people: 1, 2, 3, 45) and NIPC (entities: 5, 6, 70-72, 74-75, 77-79, 90, 91, 98, 99) are told apart by their prefix; that prefix list comes from a secondary source citing the tax authority, and prefix 8 (obsolete sole traders) is not accepted.
 
 **Brazil's alphanumeric CNPJ.** Under Instrução Normativa RFB nº 2.229 (15 October 2024), new CNPJs are assigned with letters from **July 2026**. The first 12 positions may be `0-9` or `A-Z`, and the 2 check digits are still digits. Each character counts as its ASCII code minus 48 (`A` = 17 … `Z` = 42), with the usual module 11 weights. Existing numeric CNPJs stay valid and the mask does not change. The official example `12.ABC.345/01DE-35` is part of the test suite.
 
@@ -196,7 +208,7 @@ $ latam-ids 12.345.678-5
   normalized  123456785
   formatted   12.345.678-5
   masked      **.***.678-5
-  also possible: CR cedula, CO cc, BO ci, BO nit, SV dui (invalid), …
+  also possible: CR cedula, CO cc, BO ci, BO nit, US ssn, …
 
 $ latam-ids 12.345.678-5 --country cl --json
 {
@@ -218,7 +230,7 @@ latam-ids does not store, log or send anything. It makes no network requests (th
 ## Limitations
 
 - **Valid means possible, not real.** A valid result says the number is well formed and its check digit matches. It does not say the number was ever issued, that it is active, or who it belongs to. Only the issuing agency can tell you that.
-- **Check digits catch typos, not all of them.** Luhn, module 23 and the module 11 variants with `K` (or where 10 is never issued) catch every single-digit mistake. The module 10 schemes with even weights (DUI, CUI, CURP, Uruguayan CI) and the module 11 schemes folded into one digit (SV NIT, RNC, CO NIT, RIF, PE RUC, PY RUC, CPF, CNPJ) let a small share of single-digit changes through; the test suite measures it. Digits outside the check (Guatemala's department and municipality, Ecuador's establishment number) are only checked for range.
+- **Check digits catch typos, not all of them.** Luhn (DO cédula, Canada's SIN and BN, Spain's entity NIF), module 23 (Nicaragua, Spain's DNI and NIE) and the module 11 variants with `K` (or where 10 is never issued) catch every single-digit mistake. The module 10 schemes with even weights (DUI, CUI, CURP, Uruguayan CI) and the module 11 schemes folded into one digit (SV NIT, RNC, CO NIT, RIF, PE RUC, PY RUC, CPF, CNPJ, Portugal's NIF and NIPC) let a small share of single-digit changes through; the test suite measures it. Digits outside the check (Guatemala's department and municipality, Ecuador's establishment number, the program account of a Canadian BN) are only checked for range.
 - **Old exceptions.** A few RFCs (Mexico) and Dominican cédulas and RNCs were issued long ago with a wrong check digit. Other libraries accept them through lists of real numbers. latam-ids ships no lists of real people's or companies' numbers, so those are reported as `invalid_checksum`.
 - **Format-only documents** (see the table) accept any number of the right shape.
 - **Panama's RUC DV** is accepted but not verified (see above).
@@ -267,6 +279,16 @@ Every country file in [`src/countries`](src/countries) explains its rules in a c
 | PY      | ruc             | <https://www.dnit.gov.py/><br><https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/py/ruc.py>                                                                                                                      |
 | BR      | cpf             | <https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/cadastros/cpf>                                                                                                                                          |
 | BR      | cnpj            | <https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-alfanumerico><br><https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj> |
+| US      | ssn             | <https://www.ssa.gov/employer/randomization.html><br><https://www.ssa.gov/employer/verifySSN.htm>                                                                                                                               |
+| US      | itin            | <https://www.irs.gov/pub/irs-pdf/p4757.pdf><br><https://www.irs.gov/tin/itin/individual-taxpayer-identification-number-itin>                                                                                                    |
+| US      | ein             | <https://www.irs.gov/businesses/small-businesses-self-employed/how-eins-are-assigned-and-valid-ein-prefixes>                                                                                                                    |
+| CA      | sin             | <https://www.canada.ca/en/employment-social-development/services/sin.html><br><https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/ca/sin.py>                                                                      |
+| CA      | bn              | <https://www.canada.ca/en/services/taxes/business-number.html><br><https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/ca/bn.py>                                                                                   |
+| ES      | dni             | <https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/tramites-y-gestiones/dni/calculo-del-digito-de-control-del-nif-nie/><br><https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/es/dni.py>             |
+| ES      | nie             | <https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/tramites-y-gestiones/dni/calculo-del-digito-de-control-del-nif-nie/><br><https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/es/nie.py>             |
+| ES      | cif             | <https://www.boe.es/buscar/act.php?id=BOE-A-2008-3580><br><https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/es/cif.py>                                                                                          |
+| PT      | nif             | <https://www.portaldasfinancas.gov.pt/><br><https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/pt/nif.py><br><https://pt.wikipedia.org/wiki/N%C3%BAmero_de_identifica%C3%A7%C3%A3o_fiscal>                        |
+| PT      | nipc            | <https://www.portaldasfinancas.gov.pt/><br><https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/pt/nif.py><br><https://pt.wikipedia.org/wiki/N%C3%BAmero_de_identifica%C3%A7%C3%A3o_fiscal>                        |
 
 ## Contributing
 

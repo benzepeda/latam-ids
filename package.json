@@ -1,7 +1,7 @@
 {
   "name": "latam-ids",
   "version": "0.1.0",
-  "description": "Validate, normalize, format, mask and detect Latin American identity and tax documents (DUI, CURP, RFC, RUT, CPF, CNPJ, CUIT, RUC, NIT…). Zero dependencies.",
+  "description": "Validate, format and detect ID and tax numbers from Latin America, the US, Canada, Spain and Portugal.",
   "license": "MIT",
   "author": "Ben Zepeda",
   "type": "module",
@@ -29,7 +29,12 @@
     "cnpj",
     "cuit",
     "ruc",
-    "cedula"
+    "cedula",
+    "ssn",
+    "ein",
+    "sin",
+    "nie",
+    "nif"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
