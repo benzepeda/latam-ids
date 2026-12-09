@@ -136,9 +136,9 @@ describe("mask()", () => {
 describe("list()", () => {
   const docs = list();
 
-  it("covers 18 countries and 37 document types", () => {
-    expect(new Set(docs.map((d) => d.country)).size).toBe(18);
-    expect(docs).toHaveLength(37);
+  it("covers 19 countries and 40 document types", () => {
+    expect(new Set(docs.map((d) => d.country)).size).toBe(19);
+    expect(docs).toHaveLength(40);
   });
 
   it("has names in English and Spanish, an example, a checksum flag and sources", () => {

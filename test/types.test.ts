@@ -11,7 +11,7 @@ export function compileOnly(): void {
   // @ts-expect-error CURP is Mexican, not Salvadoran.
   validate("x", { country: "SV", type: "curp" });
   // @ts-expect-error Unknown country.
-  validate("x", { country: "US" });
+  validate("x", { country: "ZZ" });
   sv.validate("01234567-8", { type: "nrc" });
   // @ts-expect-error Not a Salvadoran type.
   sv.validate("x", { type: "rut" });

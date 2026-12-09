@@ -14,10 +14,14 @@ import { pa } from "./pa";
 import { pe } from "./pe";
 import { py } from "./py";
 import { sv } from "./sv";
+import { us } from "./us";
 import { uy } from "./uy";
 import { ve } from "./ve";
 
-/** Central America and the Caribbean first, then South America (north to south), then Brazil. */
+/**
+ * Latin America first (Central America and the Caribbean, South America north to south, Brazil),
+ * then the United States, Canada, Spain and Portugal.
+ */
 export const ALL_COUNTRIES = [
   sv,
   gt,
@@ -37,6 +41,7 @@ export const ALL_COUNTRIES = [
   uy,
   py,
   br,
+  us,
 ];
 
-export { ar, bo, br, cl, co, cr, do_, ec, gt, hn, mx, ni, pa, pe, py, sv, uy, ve };
+export { ar, bo, br, cl, co, cr, do_, ec, gt, hn, mx, ni, pa, pe, py, sv, us, uy, ve };

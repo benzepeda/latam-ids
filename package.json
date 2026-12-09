@@ -225,6 +225,16 @@
         "default": "./dist/ve.cjs"
       }
     },
+    "./us": {
+      "import": {
+        "types": "./dist/us.d.ts",
+        "default": "./dist/us.js"
+      },
+      "require": {
+        "types": "./dist/us.d.cts",
+        "default": "./dist/us.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "bin": {
