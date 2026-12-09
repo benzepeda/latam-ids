@@ -14,7 +14,7 @@ if (isValid("01234567-9", { country: "SV", type: "dui" })) fail("wrong DUI accep
 if (detect("12.345.678-5")[0]?.type !== "rut") fail("RUT not detected");
 if (format("12345678909", { country: "BR", type: "cpf" }) !== "123.456.789-09") fail("CPF format");
 if (mask("01234567-8", { country: "SV", type: "dui" }) !== "*****567-8") fail("mask");
-if (list().length !== 40) fail("list");
+if (list().length !== 42) fail("list");
 if (!sv.isValid("01234567-8") || sv.COUNTRY !== "SV") fail("latam-ids/sv");
 if (!br.isValid("12.ABC.345/01DE-35", { type: "cnpj" })) fail("alphanumeric CNPJ");
 

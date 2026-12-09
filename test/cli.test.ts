@@ -81,7 +81,7 @@ describe("cli", () => {
     expect(listed.code).toBe(0);
     expect(listed.out).toContain("SV  dui");
     expect(listed.out).toContain("format only");
-    expect(JSON.parse(cli(["--list", "--json"]).out)).toHaveLength(40);
+    expect(JSON.parse(cli(["--list", "--json"]).out)).toHaveLength(42);
   });
 
   it("accepts negative-looking values as values", () => {

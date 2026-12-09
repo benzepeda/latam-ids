@@ -20,6 +20,7 @@ const countries = [
   "uy",
   "ve",
   "us",
+  "ca",
 ];
 
 const entry: Record<string, string> = { index: "src/index.ts" };

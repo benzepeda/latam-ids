@@ -1,6 +1,7 @@
 import { ar } from "./ar";
 import { bo } from "./bo";
 import { br } from "./br";
+import { ca } from "./ca";
 import { cl } from "./cl";
 import { co } from "./co";
 import { cr } from "./cr";
@@ -42,6 +43,7 @@ export const ALL_COUNTRIES = [
   py,
   br,
   us,
+  ca,
 ];
 
-export { ar, bo, br, cl, co, cr, do_, ec, gt, hn, mx, ni, pa, pe, py, sv, us, uy, ve };
+export { ar, bo, br, ca, cl, co, cr, do_, ec, gt, hn, mx, ni, pa, pe, py, sv, us, uy, ve };

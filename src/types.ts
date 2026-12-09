@@ -12,6 +12,7 @@ export interface DocumentTypes {
   AR: "dni" | "cuit";
   BO: "ci" | "nit";
   BR: "cpf" | "cnpj";
+  CA: "sin" | "bn";
   CL: "rut";
   CO: "cc" | "nit";
   CR: "cedula" | "cedula_juridica" | "dimex" | "nite";
