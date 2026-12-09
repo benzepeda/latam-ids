@@ -14,6 +14,7 @@ import { mx } from "./mx";
 import { ni } from "./ni";
 import { pa } from "./pa";
 import { pe } from "./pe";
+import { pt } from "./pt";
 import { py } from "./py";
 import { sv } from "./sv";
 import { us } from "./us";
@@ -46,6 +47,7 @@ export const ALL_COUNTRIES = [
   us,
   ca,
   es,
+  pt,
 ];
 
-export { ar, bo, br, ca, cl, co, cr, do_, ec, es, gt, hn, mx, ni, pa, pe, py, sv, us, uy, ve };
+export { ar, bo, br, ca, cl, co, cr, do_, ec, es, gt, hn, mx, ni, pa, pe, pt, py, sv, us, uy, ve };

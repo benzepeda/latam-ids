@@ -255,6 +255,16 @@
         "default": "./dist/es.cjs"
       }
     },
+    "./pt": {
+      "import": {
+        "types": "./dist/pt.d.ts",
+        "default": "./dist/pt.js"
+      },
+      "require": {
+        "types": "./dist/pt.d.cts",
+        "default": "./dist/pt.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "bin": {

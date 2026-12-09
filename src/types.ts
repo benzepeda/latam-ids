@@ -25,6 +25,7 @@ export interface DocumentTypes {
   NI: "cedula";
   PA: "cedula" | "ruc";
   PE: "dni" | "ruc";
+  PT: "nif" | "nipc";
   PY: "ci" | "ruc";
   SV: "dui" | "nit" | "nrc";
   US: "ssn" | "itin" | "ein";
