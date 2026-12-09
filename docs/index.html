@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>latam-ids demo</title>
+    <meta
+      name="description"
+      content="Validate, normalize, format and mask Latin American identity and tax documents, in your browser."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232457d6'/%3E%3Ctext x='16' y='22' font-size='15' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3EID%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --text: #1b1f24;
+        --muted: #5b6573;
+        --line: #dde1e6;
+        --accent: #2457d6;
+        --ok: #1f8a4c;
+        --bad: #c9302c;
+        --chip: #eef1f5;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1216;
+          --card: #171b21;
+          --text: #e7eaee;
+          --muted: #9aa4b2;
+          --line: #2a313a;
+          --accent: #7aa2ff;
+          --ok: #4cc38a;
+          --bad: #ff7a73;
+          --chip: #222831;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+      header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.6rem;
+      }
+      .tagline {
+        margin: 4px 0 0;
+        color: var(--muted);
+      }
+      .lang {
+        flex: none;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font: inherit;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 16px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      select,
+      input {
+        width: 100%;
+        font: inherit;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+      input {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 1.1rem;
+        letter-spacing: 0.02em;
+      }
+      select:focus,
+      input:focus,
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .value-row {
+        margin-top: 12px;
+      }
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .buttons button {
+        font: inherit;
+        border-radius: 8px;
+        padding: 8px 14px;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--text);
+      }
+      .buttons button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .buttons button.primary {
+          color: #0f1216;
+        }
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+      .badge {
+        border-radius: 999px;
+        padding: 2px 12px;
+        color: #fff;
+        font-size: 0.95rem;
+      }
+      .badge.ok {
+        background: var(--ok);
+      }
+      .badge.bad {
+        background: var(--bad);
+      }
+      @media (prefers-color-scheme: dark) {
+        .badge {
+          color: #0f1216;
+        }
+      }
+      .muted {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .reason {
+        margin: 8px 0 0;
+        color: var(--bad);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 6px 16px;
+        margin: 12px 0 0;
+      }
+      dt {
+        color: var(--muted);
+      }
+      dd {
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        word-break: break-all;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .chip {
+        background: var(--chip);
+        border-radius: 999px;
+        padding: 2px 10px;
+        font-size: 0.85rem;
+      }
+      .chip.valid {
+        outline: 1px solid var(--ok);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 6px 8px 6px 0;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      td code {
+        word-break: break-all;
+      }
+      h2 {
+        font-size: 1rem;
+        margin: 0 0 8px;
+      }
+      .privacy {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 0.95rem;
+      }
+      footer {
+        margin-top: 24px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-align: center;
+      }
+      footer a {
+        color: var(--accent);
+      }
+      @media (max-width: 520px) {
+        main {
+          padding: 16px 12px 40px;
+        }
+        h1 {
+          font-size: 1.35rem;
+        }
+        .row {
+          grid-template-columns: 1fr;
+        }
+        .buttons button {
+          flex: 1 1 auto;
+        }
+        .hide-sm {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>latam-ids</h1>
+          <p class="tagline" data-i18n="tagline"></p>
+        </div>
+        <button class="lang" id="lang" type="button" aria-label="Español">ES</button>
+      </header>
+
+      <section class="card">
+        <div class="row">
+          <div>
+            <label for="country" data-i18n="country"></label>
+            <select id="country"></select>
+          </div>
+          <div>
+            <label for="type" data-i18n="type"></label>
+            <select id="type"></select>
+          </div>
+        </div>
+        <div class="value-row">
+          <label for="value" data-i18n="number"></label>
+          <input
+            id="value"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            inputmode="text"
+          />
+        </div>
+        <div class="buttons">
+          <button class="primary" id="example" type="button" data-i18n="example"></button>
+          <button id="clear" type="button" data-i18n="clear"></button>
+        </div>
+      </section>
+
+      <section class="card" id="result" aria-live="polite"></section>
+
+      <section class="card">
+        <h2 id="docs-title"></h2>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="document"></th>
+              <th data-i18n="exampleCol"></th>
+              <th data-i18n="checkDigit"></th>
+            </tr>
+          </thead>
+          <tbody id="docs"></tbody>
+        </table>
+      </section>
+
+      <section class="card privacy">
+        <span aria-hidden="true">🔒</span><span data-i18n="privacy"></span>
+      </section>
+
+      <footer>
+        <span data-i18n="footer"></span> ·
+        <a href="https://github.com/benzepeda/latam-ids">GitHub</a> · MIT
+      </footer>
+    </main>
+
+    <!-- latam-ids:begin (generated by scripts/build-demo.mjs from dist/latam-ids.global.js) -->
+    <script>
+      /* latam-ids 0.1.0 (MIT) */
+"use strict";var LatamIds=(()=>{var P=Object.defineProperty;var ie=Object.getOwnPropertyDescriptor;var ne=Object.getOwnPropertyNames;var oe=Object.prototype.hasOwnProperty;var se=(t,e)=>{for(var r in e)P(t,r,{get:e[r],enumerable:!0})},ce=(t,e,r,i)=>{if(e&&typeof e=="object"||typeof e=="function")for(let o of ne(e))!oe.call(t,o)&&o!==r&&P(t,o,{get:()=>e[o],enumerable:!(i=ie(e,o))||i.enumerable});return t};var ae=t=>ce(P({},"__esModule",{value:!0}),t);var gr={};se(gr,{VERSION:()=>ar,detect:()=>dr,format:()=>mr,generate:()=>hr,isValid:()=>ur,list:()=>pr,mask:()=>fr,normalize:()=>lr,validate:()=>w});function n(t,e){return{code:t,message:e}}var a=(t,e)=>n("invalid_length",`${t} must have ${e}.`),u=t=>n("invalid_checksum",`The check digit of the ${t} does not match.`);var ue=/[\s.\-‐‑‒–—―/,_·]+/g;function D(t){return t.replace(ue,"").toUpperCase()}var k=t=>/^[0-9]+$/.test(t);function y(t){return t.replace(/\B(?=(\d{3})+(?!\d))/g,".")}function L(t,e){let r=[],i=0;for(let o of e)r.push(t.slice(i,i+o)),i+=o;return r}var b=t=>t.length>1&&t.split("").every(e=>e===t[0]);function Z(t){return{countries:t,byCode:new Map(t.map(e=>[e.code,e]))}}var I=t=>t==null?"":String(t);function v(t,e){let r=I(e).trim().toUpperCase(),i=t.byCode.get(r);if(!i){let o=t.countries.map(l=>l.code).join(", ");throw new RangeError(`latam-ids: unknown country "${I(e)}". Supported: ${o}.`)}return i}function A(t,e){let r=I(e).trim().toLowerCase(),i=t.documents.find(o=>o.type===r);if(!i){let o=t.documents.map(l=>l.type).join(", ");throw new RangeError(`latam-ids: unknown type "${I(e)}" for ${t.code}. Supported: ${o}.`)}return i}var j=(t,e)=>t.normalize?t.normalize(e):D(e);function V(t,e,r){let i=I(r),o={country:t,type:e.type};if(i.trim()==="")return{...o,valid:!1,normalized:"",formatted:null,errors:[n("empty","The value is empty.")]};let l=j(e,i);if(!e.chars.test(l))return{...o,valid:!1,normalized:l,formatted:null,errors:[n("invalid_chars",`The value has characters a ${e.name.en} cannot have.`)]};let h=e.check(l);return h?{...o,valid:!1,normalized:l,formatted:null,errors:[h]}:{...o,valid:!0,normalized:l,formatted:e.format(l),errors:[]}}function M(t,e){let r=I(e);if(r.trim()==="")return[];let i=[],o=0;for(let l of t)for(let h of l.documents){o++;let T=j(h,r);if(!h.chars.test(T)||!h.shape.test(T))continue;let $=V(l.code,h,r);i.push({country:l.code,type:h.type,valid:$.valid,formatted:$.formatted,errors:$.errors,order:o,checksum:h.checksum})}return i.sort((l,h)=>Number(h.valid)-Number(l.valid)||Number(h.valid&&h.checksum)-Number(l.valid&&l.checksum)||l.order-h.order),i.map(({country:l,type:h,valid:T,formatted:$,errors:re})=>({country:l,type:h,valid:T,formatted:$,errors:re}))}function z(t,e,r){if(r!=null&&r!=="")return V(t.code,A(t,r),e);let i=M([t],e)[0];if(i)return V(t.code,A(t,i.type),e);let o=I(e),l=o.trim()==="";return{valid:!1,country:t.code,type:null,normalized:D(o),formatted:null,errors:[l?n("empty","The value is empty."):n("unknown_type",`The value does not look like any ${t.name.en} document supported.`)]}}function J(t,e=4){let r=t.formatted??t.normalized,i=(r.match(/[0-9A-ZÑ&]/gi)??[]).length,o=Math.max(0,Math.min(Math.floor(e),Math.floor(i/2))),l=0;return r.replace(/[0-9A-ZÑ&]/gi,h=>++l>i-o?h:"*")}function G(t){let e=[];for(let r of t)for(let i of r.documents)e.push({country:r.code,countryName:{...r.name},type:i.type,name:{...i.name},example:i.example,checksum:i.checksum,sources:[...i.sources],...i.note?{note:i.note}:{}});return e}function Y(t,e=Math.random){return t.format(t.generate(e))}function d(t){return t.split("").map(e=>e.charCodeAt(0)-48)}function m(t,e){let r=0,i=Math.min(t.length,e.length);for(let o=0;o<i;o++)r+=t[o]*e[o];return r}var g=(t,e)=>(t%e+e)%e;function x(t,e=1/0){let r=[];for(let i=0;i<t;i++)r.unshift(2+i%(e-1));return r}function B(t){let e=d(t),r=x(e.length,7);return g(11-g(m(e,r),11),11)}function O(t){let e=0,r=d(t);for(let i=0;i<r.length;i++){let o=r[r.length-1-i];i%2===0&&(o*=2,o>9&&(o-=9)),e+=o}return g(10-e%10,10)}var H=t=>O(t.slice(0,-1))===Number(t.slice(-1));function s(t,e,r=!1){let i="";for(let o=0;o<e;o++){let l=o===0&&!r?1:0;i+=String(l+Math.floor(t()*(10-l)))}return i}var c=(t,e,r)=>e+Math.floor(t()*(r-e+1)),f=(t,e)=>e[Math.floor(t()*e.length)],p=(t,e=2)=>String(t).padStart(e,"0");function C(t){for(let e=0;e<1e3;e++){let r=t();if(r!==null)return r}throw new Error("latam-ids: could not generate a number")}var le=["20","23","24","27","30","33","34"];function K(t){let e=g(11-m(d(t),[5,4,3,2,7,6,5,4,3,2])%11,11);return e===10?null:String(e)}var me={type:"dni",name:{en:"National Identity Document (DNI)",es:"Documento Nacional de Identidad (DNI)"},example:"12.345.678",checksum:!1,sources:["https://www.argentina.gob.ar/interior/renaper","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/ar/dni.py"],note:"No check digit exists: 7 or 8 digits.",chars:/^[0-9]*$/,shape:/^[1-9]\d{6,7}$/,check:t=>t.length!==7&&t.length!==8?a("A DNI","7 or 8 digits"):t[0]==="0"?n("invalid_format","A DNI does not start with 0."):null,format:y,generate:t=>s(t,8)},de={type:"cuit",name:{en:"Tax / labour ID (CUIT / CUIL)",es:"Clave \xDAnica de Identificaci\xF3n Tributaria / Laboral (CUIT / CUIL)"},example:"20-12345678-6",checksum:!0,sources:["https://www.afip.gob.ar/","https://es.wikipedia.org/wiki/Clave_%C3%9Anica_de_Identificaci%C3%B3n_Tributaria","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/ar/cuit.py"],chars:/^[0-9]*$/,shape:/^(20|23|24|27|30|33|34)\d{9}$/,check:t=>t.length!==11?a("A CUIT/CUIL","11 digits"):le.includes(t.slice(0,2))?K(t.slice(0,10))!==t[10]?u("CUIT/CUIL"):null:n("invalid_format","A CUIT/CUIL starts with 20, 23, 24, 27, 30, 33 or 34."),format:t=>`${t.slice(0,2)}-${t.slice(2,10)}-${t[10]}`,generate:t=>C(()=>{let e=f(t,["20","27","30","23","33"])+s(t,8),r=K(e);return r===null?null:e+r})},W={code:"AR",name:{en:"Argentina",es:"Argentina"},documents:[me,de]};function fe(t){let e=D(t),r=/^(\d+(?:\d[A-Z])?)(LP|CB|SC|OR|PT|CH|TJ|BE|BN|PD|PA)$/.exec(e);return r?r[1]:e}var pe=/^(\d{4,10}?)(\d[A-Z])?$/,he={type:"ci",name:{en:"Identity card (CI)",es:"C\xE9dula de identidad (CI)"},example:"1234567",checksum:!1,sources:["https://www.segip.gob.bo/"],note:"No public check digit. The complement (1A) is kept; the department extension (LP, SC\u2026) is dropped.",chars:/^[0-9A-Z]*$/,shape:/^\d{5,10}(\d[A-Z])?$/,normalize:fe,check:t=>pe.exec(t)?/^0/.test(t)?n("invalid_format","A CI does not start with 0."):null:/^\d+(\d[A-Z])?$/.test(t)?a("A CI","4 to 10 digits"):n("invalid_format","A CI is digits with an optional complement like 1A."),format:t=>t.replace(/(\d[A-Z])$/,"-$1"),generate:t=>{let e=s(t,c(t,6,8));return t()<.3?e+String(c(t,1,9))+f(t,["A","B","C","D"]):e}},ge={type:"nit",name:{en:"Tax Identification Number (NIT)",es:"N\xFAmero de Identificaci\xF3n Tributaria (NIT)"},example:"1023456789",checksum:!1,sources:["https://www.impuestos.gob.bo/"],note:"No public check digit: 5 to 12 digits.",chars:/^[0-9]*$/,shape:/^[1-9]\d{4,11}$/,check:t=>t.length<5||t.length>12?a("A NIT","5 to 12 digits"):t[0]==="0"?n("invalid_format","A NIT does not start with 0."):null,format:t=>t,generate:t=>s(t,f(t,[7,9,10]))},X={code:"BO",name:{en:"Bolivia",es:"Bolivia"},documents:[he,ge]};var E=t=>{let e=t%11;return e<2?0:11-e};function Q(t){let e=d(t),r=E(m(e,[10,9,8,7,6,5,4,3,2])),i=E(m([...e,r],[11,10,9,8,7,6,5,4,3,2]));return`${r}${i}`}function q(t){let e=t.split("").map(o=>o.charCodeAt(0)-48),r=E(m(e,[5,4,3,2,9,8,7,6,5,4,3,2])),i=E(m([...e,r],[6,5,4,3,2,9,8,7,6,5,4,3,2]));return`${r}${i}`}var ye={type:"cpf",name:{en:"Individual Taxpayer Registry (CPF)",es:"Cadastro de Pessoas F\xEDsicas (CPF)"},example:"123.456.789-09",checksum:!0,sources:["https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/cadastros/cpf"],chars:/^[0-9]*$/,shape:/^\d{11}$/,check:t=>t.length!==11?a("A CPF","11 digits"):b(t)?n("invalid_format","A CPF cannot repeat one digit."):Q(t.slice(0,9))!==t.slice(9)?u("CPF"):null,format:t=>`${t.slice(0,3)}.${t.slice(3,6)}.${t.slice(6,9)}-${t.slice(9)}`,generate:t=>{let e=s(t,9,!0);return e+Q(e)}},De="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),Ce={type:"cnpj",name:{en:"Company Taxpayer Registry (CNPJ)",es:"Cadastro Nacional da Pessoa Jur\xEDdica (CNPJ)"},example:"12.ABC.345/01DE-35",checksum:!0,sources:["https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-alfanumerico","https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj"],note:"Numeric and the new alphanumeric CNPJ (assigned from July 2026, IN RFB 2.229/2024).",chars:/^[0-9A-Z]*$/,shape:/^[0-9A-Z]{12}\d{2}$/,check:t=>t.length!==14?a("A CNPJ","14 characters"):/^[0-9A-Z]{12}\d{2}$/.test(t)?b(t)?n("invalid_format","A CNPJ cannot repeat one character."):q(t.slice(0,12))!==t.slice(12)?u("CNPJ"):null:n("invalid_format","The last two characters of a CNPJ (check digits) are digits."),format:t=>`${t.slice(0,2)}.${t.slice(2,5)}.${t.slice(5,8)}/${t.slice(8,12)}-${t.slice(12)}`,generate:t=>{let r=(t()<.5?s(t,8):Array.from({length:8},()=>f(t,De)).join(""))+"0001";return r+q(r)}},tt={code:"BR",name:{en:"Brazil",es:"Brasil"},documents:[ye,Ce]};function et(t){let e=B(t);return e===10?"K":String(e)}var be={type:"rut",name:{en:"Tax / national ID (RUT / RUN)",es:"Rol \xDAnico Tributario / Nacional (RUT / RUN)"},example:"12.345.678-5",checksum:!0,sources:["https://www.sii.cl/","https://es.wikipedia.org/wiki/Rol_%C3%9Anico_Tributario","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/cl/rut.py"],chars:/^[0-9K]*$/,shape:/^\d{6,8}[0-9K]$/,normalize:t=>D(t).replace(/^0+(?=\d)/,""),check:t=>t.length<7||t.length>9?a("A RUT","6 to 8 digits and a check character"):k(t.slice(0,-1))?et(t.slice(0,-1))!==t.slice(-1)?u("RUT"):null:n("invalid_format","Only the last character of a RUT can be K."),format:t=>`${y(t.slice(0,-1))}-${t.slice(-1)}`,generate:t=>{let e=s(t,c(t,7,8));return e+et(e)}},rt={code:"CL",name:{en:"Chile",es:"Chile"},documents:[be]};var Ie=[3,7,13,17,19,23,29,37,41,43,47,53,59,67,71];function it(t){let e=m(d(t).reverse(),Ie)%11;return String(e<2?e:11-e)}var ke={type:"cc",name:{en:"Citizenship card (c\xE9dula de ciudadan\xEDa)",es:"C\xE9dula de ciudadan\xEDa"},example:"1.023.456.789",checksum:!1,sources:["https://www.registraduria.gov.co/"],note:"No public check digit: 3 to 10 digits.",chars:/^[0-9]*$/,shape:/^[1-9]\d{2,9}$/,check:t=>t.length<3||t.length>10?a("A c\xE9dula de ciudadan\xEDa","3 to 10 digits"):t[0]==="0"?n("invalid_format","A c\xE9dula does not start with 0."):null,format:y,generate:t=>s(t,f(t,[8,10,10]))},Re={type:"nit",name:{en:"Tax Identification Number (NIT)",es:"N\xFAmero de Identificaci\xF3n Tributaria (NIT)"},example:"900.123.456-8",checksum:!0,sources:["https://www.dian.gov.co/","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/co/nit.py"],note:"Write it with its DV (verification digit).",chars:/^[0-9]*$/,shape:/^\d{8,16}$/,check:t=>t.length<8||t.length>16?a("A NIT with its DV","8 to 16 digits"):/^0+$/.test(t.slice(0,-1))?n("invalid_format","A NIT cannot be zero."):it(t.slice(0,-1))!==t.slice(-1)?u("NIT"):null,format:t=>`${y(t.slice(0,-1))}-${t.slice(-1)}`,generate:t=>{let e=t()<.5?"9"+s(t,8,!0):s(t,c(t,8,10));return e+it(e)}},nt={code:"CO",name:{en:"Colombia",es:"Colombia"},documents:[ke,Re]};var U="https://www.hacienda.go.cr/consultapagos/ayuda_cedulas.htm",ot={2:["100","200","300","400"],3:["002","003","004","005","006","007","008","009","010","011","012","013","014","101","102","103","104","105","106","107","108","109","110"],4:["000"],5:["001"]};function $e(t){let e=t.trim().split(/[\s\-‐‑–—.]+/),r;return e.length===3&&e.every(i=>/^\d+$/.test(i))?r=String(Number(e[0]))+e[1].padStart(4,"0")+e[2].padStart(4,"0"):r=D(t),r.length===10&&r.startsWith("0")?r.slice(1):r}var xe={type:"cedula",name:{en:"Identity card (c\xE9dula f\xEDsica)",es:"C\xE9dula de identidad (f\xEDsica)"},example:"1-0234-0567",checksum:!1,sources:[U,"https://www.tse.go.cr/"],note:"No check digit exists: province, length and digits are checked.",chars:/^[0-9]*$/,shape:/^[1-9]\d{8}$/,normalize:$e,check:t=>t.length!==9?a("A c\xE9dula f\xEDsica","9 digits"):t[0]==="0"?n("invalid_format","The province digit of a c\xE9dula goes from 1 to 9."):null,format:t=>`${t[0]}-${t.slice(1,5)}-${t.slice(5)}`,generate:t=>String(c(t,1,9))+s(t,8,!0)},Ne={type:"cedula_juridica",name:{en:"Legal entity ID (c\xE9dula jur\xEDdica)",es:"C\xE9dula jur\xEDdica"},example:"3-101-123456",checksum:!1,sources:[U,"https://rnpdigital.com/personas_juridicas/documentos/Consultas/Listado%20de%20Clases%20y%20Tipos%20Cedulas%20Juridicas.pdf"],note:"No check digit exists: class, type and length are checked.",chars:/^[0-9]*$/,shape:/^[2-5]\d{9}$/,check:t=>{if(t.length!==10)return a("A c\xE9dula jur\xEDdica","10 digits");let e=ot[t[0]];return e?e.includes(t.slice(1,4))?null:n("invalid_format",`Type ${t.slice(1,4)} does not exist for class ${t[0]}.`):n("invalid_format","The class digit of a c\xE9dula jur\xEDdica goes from 2 to 5.")},format:t=>`${t[0]}-${t.slice(1,4)}-${t.slice(4)}`,generate:t=>{let e=f(t,["2","3","3","3","4","5"]);return e+f(t,ot[e])+s(t,6,!0)}},we={type:"dimex",name:{en:"Foreign resident ID (DIMEX)",es:"Documento de Identidad Migratorio para Extranjeros (DIMEX)"},example:"155812345678",checksum:!1,sources:[U,"https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/cr/cr.py"],note:"No check digit exists: 11 or 12 digits starting with 1.",chars:/^[0-9]*$/,shape:/^1\d{10,11}$/,check:t=>t.length!==11&&t.length!==12?a("A DIMEX","11 or 12 digits"):t[0]!=="1"?n("invalid_format","A DIMEX starts with 1."):null,format:t=>t,generate:t=>"1"+p(c(t,0,99))+s(t,9,!0)},Te={type:"nite",name:{en:"Special Tax Identification Number (NITE)",es:"N\xFAmero de Identificaci\xF3n Tributaria Especial (NITE)"},example:"4000123456",checksum:!1,sources:[U],note:"No check digit exists: only 10 digits are checked.",chars:/^[0-9]*$/,shape:/^\d{10}$/,check:t=>t.length!==10?a("A NITE","10 digits"):/^0+$/.test(t)?n("invalid_format","A NITE cannot be all zeros."):null,format:t=>t,generate:t=>s(t,10)},st={code:"CR",name:{en:"Costa Rica",es:"Costa Rica"},documents:[xe,Ne,we,Te]};function ct(t){let e=m(d(t),[7,9,8,6,5,4,3,2])%11;return String((10-e)%9+1)}var at="A few numbers issued long ago with a wrong check digit are reported as invalid_checksum (no list of real numbers is shipped).",Ae={type:"cedula",name:{en:"Identity and electoral card (c\xE9dula)",es:"C\xE9dula de identidad y electoral"},example:"001-1234567-3",checksum:!0,sources:["https://jce.gob.do/","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/do/cedula.py"],note:at,chars:/^[0-9]*$/,shape:/^\d{11}$/,check:t=>t.length!==11?a("A c\xE9dula","11 digits"):b(t)?n("invalid_format","A c\xE9dula cannot repeat one digit."):H(t)?null:u("c\xE9dula"),format:t=>`${t.slice(0,3)}-${t.slice(3,10)}-${t.slice(10)}`,generate:t=>{let e=f(t,["001","002","031","047","223","402"])+s(t,7,!0);return e+O(e)}},ve={type:"rnc",name:{en:"National Taxpayer Registry (RNC)",es:"Registro Nacional de Contribuyentes (RNC)"},example:"1-01-23456-3",checksum:!0,sources:["https://dgii.gov.do/","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/do/rnc.py"],note:at,chars:/^[0-9]*$/,shape:/^\d{9}$/,check:t=>t.length!==9?a("An RNC","9 digits"):b(t)?n("invalid_format","An RNC cannot repeat one digit."):ct(t.slice(0,8))!==t[8]?u("RNC"):null,format:t=>`${t[0]}-${t.slice(1,3)}-${t.slice(3,8)}-${t[8]}`,generate:t=>{let e=f(t,["1","4","5"])+s(t,7,!0);return e+ct(e)}},ut={code:"DO",name:{en:"Dominican Republic",es:"Rep\xFAblica Dominicana"},documents:[Ae,ve]};function ft(t){return d(t).reduce((e,r,i)=>{let o=r*(i%2===0?2:1);return e+(o>9?o-9:o)},0)}function Ee(t){return String(g(10-ft(t)%10,10))}var pt=[3,2,7,6,5,4,3,2],lt=[4,3,2,7,6,5,4,3,2];function S(t,e){let r=g(11-m(d(t),e)%11,11);return r===10?null:String(r)}var ht=t=>{let e=Number(t.slice(0,2));return e>=1&&e<=24||e===30||e===50};function gt(t,e="c\xE9dula"){return ht(t)?Number(t[2])>6?n("invalid_format",`The third digit of a ${e} goes from 0 to 6.`):ft(t.slice(0,10))%10!==0?u(e):null:n("invalid_format",`The first two digits of a ${e} (province) go from 01 to 24, or 30.`)}var yt={type:"cedula",name:{en:"Identity card (c\xE9dula)",es:"C\xE9dula de identidad"},example:"171234567-5",checksum:!0,sources:["https://www.registrocivil.gob.ec/","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/ec/ci.py"],chars:/^[0-9]*$/,shape:/^\d{10}$/,check:t=>t.length!==10?a("A c\xE9dula","10 digits"):gt(t),format:t=>`${t.slice(0,9)}-${t[9]}`,generate:t=>{let e=p(c(t,1,24))+String(c(t,0,5))+s(t,6,!0);return e+Ee(e)}};function mt(t){return t.slice(9)==="0000"?n("invalid_format","The establishment number of a RUC cannot be 0000."):S(t.slice(0,8),pt)!==t[8]?u("RUC"):null}function dt(t){return t.slice(10)==="000"?n("invalid_format","The establishment number of a RUC cannot be 000."):gt(t,"RUC")}var Ue={type:"ruc",name:{en:"Taxpayer Registry (RUC)",es:"Registro \xDAnico de Contribuyentes (RUC)"},example:"1791234561001",checksum:!0,sources:["https://www.sri.gob.ec/","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/ec/ruc.py"],note:"Natural person, public entity (third digit 6) and private company (third digit 9).",chars:/^[0-9]*$/,shape:/^\d{13}$/,check:t=>{if(t.length!==13)return a("A RUC","13 digits");if(!ht(t))return n("invalid_format","The first two digits of a RUC (province) go from 01 to 24, or 30.");let e=Number(t[2]);return e<6?dt(t):e===6?mt(t)&&dt(t):e===9?mt(t)?t.slice(10)==="000"?n("invalid_format","The establishment number of a RUC cannot be 000."):S(t.slice(0,9),lt)!==t[9]?u("RUC"):null:null:n("invalid_format","The third digit of a RUC is 0-6 or 9.")},format:t=>t,generate:t=>C(()=>{let e=p(c(t,1,24)),r=c(t,0,2);if(r===0)return yt.generate(t)+"001";if(r===1){let l=e+"6"+s(t,5,!0),h=S(l,pt);return h===null?null:l+h+"0001"}let i=e+"9"+s(t,6,!0),o=S(i,lt);return o===null?null:i+o+"001"})},Dt={code:"EC",name:{en:"Ecuador",es:"Ecuador"},documents:[yt,Ue]};var Ct=[17,8,16,16,14,14,19,8,24,21,9,30,33,21,8,17,14,5,11,11,7,17];function bt(t){return m(d(t),[2,3,4,5,6,7,8,9])%11}function It(t){let e=d(t),r=g(-m(e,x(e.length)),11);return r===10?"K":String(r)}var Se={type:"cui",name:{en:"Personal Identification Code (CUI / DPI)",es:"C\xF3digo \xDAnico de Identificaci\xF3n (CUI / DPI)"},example:"1234 56789 0101",checksum:!0,sources:["https://www.renap.gob.gt/sites/default/files/boletines-publicaciones/inforenap_163_-_08042021_-_que_es_el_cui.pdf","https://lu1tr0n.github.io/nationid/documents/gt.html"],note:"RENAP publishes the structure but not the check-digit formula; the formula used is the one of every public validator. Department and municipality codes are also checked.",chars:/^[0-9]*$/,shape:/^\d{13}$/,check:t=>{if(t.length!==13)return a("A CUI","13 digits");let e=Number(t.slice(9,11)),r=Number(t.slice(11,13)),i=Ct[e-1];return i===void 0?n("invalid_format","The department code of a CUI goes from 01 to 22."):r<1||r>i?n("invalid_format",`Department ${p(e)} has municipalities 01 to ${p(i)}.`):bt(t.slice(0,8))!==Number(t[8])?u("CUI"):null},format:t=>`${t.slice(0,4)} ${t.slice(4,9)} ${t.slice(9)}`,generate:t=>C(()=>{let e=s(t,8),r=bt(e);if(r>9)return null;let i=c(t,1,22),o=c(t,1,Ct[i-1]);return`${e}${r}${p(i)}${p(o)}`})},_e={type:"nit",name:{en:"Tax Identification Number (NIT)",es:"N\xFAmero de Identificaci\xF3n Tributaria (NIT)"},example:"1234567-9",checksum:!0,sources:["https://portal.sat.gob.gt/portal/descarga/6524/factura-electronica-fel/25542/fel-reglas-y-validaciones.pdf","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/gt/nit.py"],chars:/^[0-9K]*$/,shape:/^\d{1,11}[0-9K]$/,normalize:t=>D(t).replace(/^0+(?=.)/,""),check:t=>t.length<2||t.length>12?a("A NIT","2 to 12 characters"):k(t.slice(0,-1))?It(t.slice(0,-1))!==t.slice(-1)?u("NIT"):null:n("invalid_format","Only the last character of a NIT can be K."),format:t=>`${t.slice(0,-1)}-${t.slice(-1)}`,generate:t=>{let e=s(t,c(t,6,8));return e+It(e)}},kt={code:"GT",name:{en:"Guatemala",es:"Guatemala"},documents:[Se,_e]};function Rt(t,e){let r=Number(t.slice(0,2));return r<1||r>18?n("invalid_format",`The first two digits of a ${e} (department) go from 01 to 18.`):t.slice(2,4)==="00"?n("invalid_format",`The municipality code of a ${e} cannot be 00.`):null}var $t=t=>p(c(t,1,18))+p(c(t,1,20)),Pe={type:"dni",name:{en:"National Identification Document (DNI)",es:"Documento Nacional de Identificaci\xF3n (DNI)"},example:"0801-1990-12345",checksum:!1,sources:["https://www.rnp.hn/"],note:"No public check digit: department, municipality, year and length are checked.",chars:/^[0-9]*$/,shape:/^\d{13}$/,check:t=>{if(t.length!==13)return a("A DNI","13 digits");let e=Rt(t,"DNI");if(e)return e;let r=Number(t.slice(4,8));return r<1880||r>new Date().getFullYear()?n("invalid_date","Digits 5 to 8 of a DNI are a year that cannot be in the future."):null},format:t=>`${t.slice(0,4)}-${t.slice(4,8)}-${t.slice(8)}`,generate:t=>$t(t)+String(c(t,1950,2005))+s(t,5,!0)},Ve={type:"rtn",name:{en:"National Tax Registry (RTN)",es:"Registro Tributario Nacional (RTN)"},example:"0801-1990-123456",checksum:!1,sources:["https://www.sar.gob.hn/"],note:"No public check digit: department, municipality and length are checked.",chars:/^[0-9]*$/,shape:/^\d{14}$/,check:t=>t.length!==14?a("An RTN","14 digits"):Rt(t,"RTN"),format:t=>`${t.slice(0,4)}-${t.slice(4,8)}-${t.slice(8)}`,generate:t=>$t(t)+String(c(t,1950,2005))+s(t,6,!0)},xt={code:"HN",name:{en:"Honduras",es:"Honduras"},documents:[Pe,Ve]};function F(t,e,r){if(!Number.isInteger(t)||!Number.isInteger(e)||!Number.isInteger(r)||e<1||e>12||r<1)return!1;let o=[31,t%4===0&&t%100!==0||t%400===0?29:28,31,30,31,30,31,31,30,31,30,31];return r<=o[e-1]}function _(t,e){let r=Number(t.slice(0,2)),i=Number(t.slice(2,4)),o=Number(t.slice(4,6));return e.some(l=>F(l+r,i,o))}var Nt="0123456789ABCDEFGHIJKLMN&OPQRSTUVWXYZ \xD1",Me="0123456789ABCDEFGHIJKLMN&OPQRSTUVWXYZ",wt=["AS","BC","BS","CC","CH","CL","CM","CS","DF","DG","GR","GT","HG","JC","MC","MN","MS","NE","NL","NT","OC","PL","QR","QT","SL","SP","SR","TC","TL","TS","VZ","YN","ZS"];function Tt(t){let e=t.padStart(12," "),r=0;for(let i=0;i<12;i++)r+=Nt.indexOf(e[i])*(13-i);return Nt[g(11-r,11)]}function At(t){let e=0;for(let r=0;r<17;r++)e+=Me.indexOf(t[r])*(18-r);return String(g(10-e%10,10))}var Oe=/^[A-Z&Ñ]{4}\d{6}[0-9A-Z]{3}$/,Fe=/^[A-Z&Ñ]{3}\d{6}[0-9A-Z]{3}$/,vt=/^(BUE[IY]|CA[CGK][AO]|CO[GJ][AEIO]|CULO|FETO|GUEY|JOTO|KA[CGK][AO]|KOGE|KOJO|KULO|MAM[EO]|MEA[RS]|MEON|MION|MOCO|MULA|PED[AO]|PENE|PUT[AO]|QULO|RATA|RUIN)$/,R=(t,e,r="ABCDEFGHIJKLMNOPQRSTUVWXYZ")=>Array.from({length:e},()=>f(t,r.split(""))).join("");function Et(t,e,r){let i=c(t,e,r);return p(i%100)+p(c(t,1,12))+p(c(t,1,28))}var Le={type:"rfc",name:{en:"Federal Taxpayer Registry (RFC)",es:"Registro Federal de Contribuyentes (RFC)"},example:"MAPR850315H50",checksum:!0,sources:["https://www.infomex.org.mx/jspsi/documentos/2005/seguimiento/06101/0610100162005_065.doc","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/mx/rfc.py"],note:"Persona f\xEDsica (13 characters) and persona moral (12). A small share of RFCs issued long ago do not follow the check-digit rule; this library reports them as invalid_checksum.",chars:/^[0-9A-Z&Ñ]*$/,shape:/^[A-Z&Ñ]{3,4}\d{6}[0-9A-Z]{3}$/,check:t=>{if(t.length!==12&&t.length!==13)return a("An RFC","13 characters (person) or 12 (company)");if(!(t.length===13?Oe:Fe).test(t))return n("invalid_format",t.length===13?"A person's RFC is 4 letters, 6 digits (YYMMDD) and a 3-character homoclave.":"A company's RFC is 3 letters, 6 digits (YYMMDD) and a 3-character homoclave.");let r=t.slice(t.length-9,t.length-3);return _(r,[1900,2e3])?/^[1-9A-V][1-9A-Z][0-9A]$/.test(t.slice(-3))?Tt(t.slice(0,-1))!==t.slice(-1)?u("RFC"):null:n("invalid_format","The homoclave of the RFC has characters that are never issued."):n("invalid_date","The RFC date (YYMMDD) is not a real date.")},format:t=>t,generate:t=>C(()=>{let e=t()<.6,r=R(t,e?4:3);if(vt.test(r))return null;let i=r+Et(t,1950,2005)+f(t,"123456789ABCDEFGHIJKLMNPQRSTUV".split(""))+f(t,"123456789ABCDEFGHIJKLMNPQRSTUVWXYZ".split(""));return i+Tt(i)})},Ze={type:"curp",name:{en:"Unique Population Registry Code (CURP)",es:"Clave \xDAnica de Registro de Poblaci\xF3n (CURP)"},example:"MAPR850315HDFRRN05",checksum:!0,sources:["https://www.gob.mx/curp/","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/mx/curp.py"],note:"Birth date, sex (H/M), state and check digit are checked.",chars:/^[0-9A-Z]*$/,shape:/^[A-Z]{4}\d{6}[A-Z]{6}[0-9A-Z]\d$/,check:t=>{if(t.length!==18)return a("A CURP","18 characters");if(!/^[A-Z]{4}\d{6}[A-Z]{6}[0-9A-Z]\d$/.test(t))return n("invalid_format","A CURP is 4 letters, 6 digits (YYMMDD), 6 letters, a digit or letter and a digit.");if(t[10]!=="H"&&t[10]!=="M")return n("invalid_format","Character 11 of a CURP (sex) must be H or M.");if(!wt.includes(t.slice(11,13)))return n("invalid_format",`"${t.slice(11,13)}" is not a CURP state code.`);let r=(/\d/.test(t[16])?1900:2e3)+Number(t.slice(4,6));return F(r,Number(t.slice(6,8)),Number(t.slice(8,10)))?At(t)!==t[17]?u("CURP"):null:n("invalid_date","The birth date in the CURP (YYMMDD) is not a real date.")},format:t=>t,generate:t=>C(()=>{let e=R(t,1,"BCDFGHJLMNPRSTVZ")+R(t,1,"AEIOU")+R(t,2);if(vt.test(e))return null;let r=t()<.7,i=e+Et(t,r?1950:2e3,r?1999:2010)+f(t,["H","M"])+f(t,wt)+R(t,3,"BCDFGHJKLMNPQRSTVWXYZ")+(r?s(t,1,!0):R(t,1));return i+At(i)})},Ut={code:"MX",name:{en:"Mexico",es:"M\xE9xico"},documents:[Le,Ze]};var je="ABCDEFGHJKLMNPQRSTUVWXY";function St(t){return je[Number(t)%23]}var ze={type:"cedula",name:{en:"Identity card (c\xE9dula)",es:"C\xE9dula de identidad"},example:"001-010190-0001N",checksum:!0,sources:["https://www.cse.gob.ni/","https://gist.github.com/buster95/468e8053d8dc02e98d726a01cc47f061"],note:"The check-letter formula is not published by the CSE; it is the one documented by the community. The date of birth is also checked.",chars:/^[0-9A-Z]*$/,shape:/^\d{13}[A-Z]$/,check:t=>t.length!==14?a("A c\xE9dula","13 digits and a letter"):/^\d{13}[A-Z]$/.test(t)?t.slice(0,3)==="000"?n("invalid_format","The municipality code of a c\xE9dula cannot be 000."):_(t.slice(7,9)+t.slice(5,7)+t.slice(3,5),[1900,2e3])?St(t.slice(0,13))!==t[13]?u("c\xE9dula"):null:n("invalid_date","Digits 4 to 9 of a c\xE9dula must be a real date (DDMMYY)."):n("invalid_format","A c\xE9dula is 13 digits followed by a letter."),format:t=>`${t.slice(0,3)}-${t.slice(3,9)}-${t.slice(9)}`,generate:t=>{let e=p(c(t,1,999),3)+p(c(t,1,28))+p(c(t,1,12))+s(t,2,!0)+s(t,4,!0);return e+St(e)}},_t={code:"NI",name:{en:"Nicaragua",es:"Nicaragua"},documents:[ze]};var Pt=/^(PE|E|N|(?:1[0-3]|[1-9])(?:AV|PI)?)-(\d{1,4})-(\d{1,6})$/,Je=/^\d{1,10}-\d{1,5}-\d{1,7}$/;function Vt(t){return t.trim().toUpperCase().split(/[\s.\-‐‑–—_/]+/).filter(r=>r!=="").map(r=>r.replace(/^0+(?=\d)/,"")).join("-")}var Ge=/[\s-]*D\.?\s*V\.?[\s:-]*(\d{1,2})\s*$/i;function Ye(t){let e=Ge.exec(t),r=Vt(e?t.slice(0,e.index):t);return e?`${r} DV ${e[1].padStart(2,"0")}`:r}var Be="Panamanian numbers need their hyphens (8-123-456).";function Mt(t){if(!t.includes("-"))return n("invalid_format",Be);let e=Pt.exec(t);return e?Number(e[2])===0||Number(e[3])===0?n("invalid_format","Tomo and asiento cannot be zero."):null:/^(PE|E|N|(?:1[0-3]|[1-9])(?:AV|PI)?)-(\d+)-(\d+)$/.exec(t)?a("A c\xE9dula","up to 4 digits of tomo and up to 6 of asiento"):n("invalid_format","A c\xE9dula looks like 8-123-456, 8AV-123-456, PE-1-234, E-8-123456 or N-19-1234.")}function Ot(t){return`${f(t,[String(c(t,1,13)),String(c(t,1,13)),String(c(t,1,13)),`${c(t,1,13)}AV`,`${c(t,1,13)}PI`,"PE","E","N"])}-${c(t,1,2999)}-${c(t,1,99999)}`}var He={type:"cedula",name:{en:"Identity card (c\xE9dula)",es:"C\xE9dula de identidad personal"},example:"8-123-456",checksum:!1,sources:["https://www.tribunal-electoral.gob.pa/"],note:"No check digit exists. Hyphens are significant and kept in the normalized value.",chars:/^[0-9A-Z-]*$/,shape:Pt,normalize:Vt,check:Mt,format:t=>t,generate:Ot},Ke={type:"ruc",name:{en:"Taxpayer Registry (RUC)",es:"Registro \xDAnico de Contribuyente (RUC)"},example:"1234567-1-123456 DV 12",checksum:!1,sources:["https://dgi.mef.gob.pa/Preguntas/ruc.php","https://www.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-identification-numbers/Panama-TIN.pdf"],note:"The 2-digit DV is accepted and kept but not verified: no official algorithm could be confirmed.",chars:/^[0-9A-Z -]*$/,shape:/^(?:(?:PE|E|N|(?:1[0-3]|[1-9])(?:AV|PI)?)-\d{1,4}-\d{1,6}|\d{1,10}-\d{1,5}-\d{1,7})(?: DV \d{2})?$/,normalize:Ye,check:t=>{let e=t.replace(/ DV \d{2}$/,"");return/ DV /.test(e)||/\s/.test(e)?n("invalid_format","Write the DV at the end: 1234567-1-123456 DV 12."):Je.test(e)?/^0+-|-0+-|-0+$/.test(e)?n("invalid_format","The parts of a RUC cannot be zero."):null:Mt(e)},format:t=>t,generate:t=>`${t()<.5?Ot(t):`${c(t,1,999999999)}-${c(t,1,9)}-${c(t,1,2026)}`} DV ${String(c(t,0,99)).padStart(2,"0")}`},Ft={code:"PA",name:{en:"Panama",es:"Panam\xE1"},documents:[He,Ke]};function Lt(t){return String((11-m(d(t),[5,4,3,2,7,6,5,4,3,2])%11)%10)}var We={type:"dni",name:{en:"National Identity Document (DNI)",es:"Documento Nacional de Identidad (DNI)"},example:"12345678",checksum:!1,sources:["https://www.gob.pe/235-documento-nacional-de-identidad-dni"],note:"Only the 8 digits are checked; the separate check character printed on the card is not part of the number.",chars:/^[0-9]*$/,shape:/^\d{8}$/,check:t=>t.length!==8?a("A DNI","8 digits"):/^0+$/.test(t)?n("invalid_format","A DNI cannot be all zeros."):null,format:t=>t,generate:t=>s(t,8,!0)},Xe={type:"ruc",name:{en:"Taxpayer Registry (RUC)",es:"Registro \xDAnico de Contribuyentes (RUC)"},example:"20123456786",checksum:!0,sources:["https://www.sunat.gob.pe/legislacion/ruc/","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/pe/ruc.py"],chars:/^[0-9]*$/,shape:/^(10|15|17|20)\d{9}$/,check:t=>t.length!==11?a("A RUC","11 digits"):["10","15","17","20"].includes(t.slice(0,2))?Lt(t.slice(0,10))!==t[10]?u("RUC"):null:n("invalid_format","A RUC starts with 10, 15, 17 or 20."),format:t=>t,generate:t=>{let e=f(t,["10","20","20","15","17"])+s(t,8,!0);return e+Lt(e)}},Zt={code:"PE",name:{en:"Peru",es:"Per\xFA"},documents:[We,Xe]};function jt(t){let e=d(t);return String(g(-m(e,x(e.length)),11)%10)}var Qe={type:"ci",name:{en:"Identity card (CI)",es:"C\xE9dula de identidad (CI)"},example:"1.234.567",checksum:!1,sources:["https://www.identificaciones.gov.py/"],note:"No public check digit: 5 to 8 digits.",chars:/^[0-9]*$/,shape:/^[1-9]\d{4,7}$/,check:t=>t.length<5||t.length>8?a("A CI","5 to 8 digits"):t[0]==="0"?n("invalid_format","A CI does not start with 0."):null,format:y,generate:t=>s(t,c(t,6,7))},qe={type:"ruc",name:{en:"Taxpayer Registry (RUC)",es:"Registro \xDAnico de Contribuyentes (RUC)"},example:"80012345-0",checksum:!0,sources:["https://www.dnit.gov.py/","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/py/ruc.py"],note:"Write it with its DV.",chars:/^[0-9]*$/,shape:/^[1-9]\d{5,8}$/,check:t=>t.length<6||t.length>9?a("A RUC with its DV","6 to 9 digits"):t[0]==="0"?n("invalid_format","A RUC does not start with 0."):jt(t.slice(0,-1))!==t.slice(-1)?u("RUC"):null,format:t=>`${t.slice(0,-1)}-${t.slice(-1)}`,generate:t=>{let e=t()<.4?"800"+s(t,5,!0):s(t,c(t,6,7));return e+jt(e)}},zt={code:"PY",name:{en:"Paraguay",es:"Paraguay"},documents:[Qe,qe]};function Gt(t){let e=m(d(t),[9,8,7,6,5,4,3,2]);return String(g(10-e%10,10))}function Jt(t){let e=d(t);if(t.slice(10,13)<="100"){let i=m(e,[14,13,12,11,10,9,8,7,6,5,4,3,2]);return String(i%11%10)}let r=m(e,[2,7,6,5,4,3,2,7,6,5,4,3,2]);return String(g(-r,11)%10)}var Yt=(t,e="DUI")=>t.length!==9?a(`A ${e}`,"9 digits (8 + check digit)"):b(t)&&t[0]==="0"?n("invalid_format",`A ${e} cannot be all zeros.`):Gt(t.slice(0,8))!==t[8]?u(e):null,Bt=t=>`${t.slice(0,8)}-${t.slice(8)}`,tr={type:"dui",name:{en:"Unique Identity Document (DUI)",es:"Documento \xDAnico de Identidad (DUI)"},example:"01234567-8",checksum:!0,sources:["https://www.rnpn.gob.sv/","https://www.svcommunity.org/forum/programacioacuten/como-calcular-digito-verificador-del-dui-y-nit/msg951882/#msg951882"],note:"The check-digit algorithm is not published by the RNPN; it is the one documented by the community and used by every open-source validator.",chars:/^[0-9]*$/,shape:/^\d{9}$/,check:t=>Yt(t),format:Bt,generate:t=>{let e=s(t,8,!0);return e+Gt(e)}},er={type:"nit",name:{en:"Tax Identification Number (NIT)",es:"N\xFAmero de Identificaci\xF3n Tributaria (NIT)"},example:"0614-010190-101-5",checksum:!0,sources:["https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/sv/nit.py","https://www.mh.gob.sv/"],note:"Accepts the 14-digit NIT and, for people, the 9-digit DUI used as NIT since the DUI-NIT homologation.",chars:/^[0-9]*$/,shape:/^(\d{9}|\d{14})$/,check:t=>t.length===9?Yt(t,"NIT (DUI)"):t.length!==14?a("A NIT","14 digits, or 9 for a DUI used as NIT"):"019".includes(t[0])?Jt(t)!==t[13]?u("NIT"):null:n("invalid_format","A 14-digit NIT starts with 0, 1 or 9."),format:t=>t.length===9?Bt(t):L(t,[4,6,3,1]).join("-"),generate:t=>{let e=`0${s(t,3,!0)}`,r=String(c(t,1,28)).padStart(2,"0")+String(c(t,1,12)).padStart(2,"0")+s(t,2,!0),i=e+r+String(c(t,1,999)).padStart(3,"0");return i+Jt(i)}},rr={type:"nrc",name:{en:"Taxpayer Registration Number (NRC)",es:"N\xFAmero de Registro de Contribuyente (NRC)"},example:"123456-7",checksum:!1,sources:["https://www.mh.gob.sv/"],note:"No public check digit: only digits and length (1 to 7) are checked.",chars:/^[0-9]*$/,shape:/^\d{2,7}$/,check:t=>t.length<1||t.length>7?a("An NRC","1 to 7 digits"):!k(t)||/^0+$/.test(t)?n("invalid_format","An NRC cannot be zero."):null,format:t=>t.length>1?`${t.slice(0,-1)}-${t.slice(-1)}`:t,generate:t=>s(t,c(t,5,7))},Ht={code:"SV",name:{en:"El Salvador",es:"El Salvador"},documents:[tr,er,rr]};function Kt(t){let e=m(d(t.padStart(7,"0")),[2,9,8,7,6,3,4]);return String(g(10-e%10,10))}function Wt(t){let e=g(-m(d(t),[4,3,2,9,8,7,6,5,4,3,2]),11);return e===10?null:String(e)}var ir={type:"ci",name:{en:"Identity card (CI)",es:"C\xE9dula de identidad (CI)"},example:"1.234.567-2",checksum:!0,sources:["https://www.gub.uy/ministerio-interior/direccion-nacional-identificacion-civil","https://ciuy.readthedocs.io/en/stable/about.html"],note:"The check-digit formula is the one used by government forms; DNIC does not publish it as a document.",chars:/^[0-9]*$/,shape:/^\d{7,8}$/,check:t=>t.length!==7&&t.length!==8?a("A CI","6 or 7 digits and a check digit"):/^0+$/.test(t.slice(0,-1))?n("invalid_format","A CI cannot be zero."):Kt(t.slice(0,-1))!==t.slice(-1)?u("CI"):null,format:t=>`${y(t.slice(0,-1))}-${t.slice(-1)}`,generate:t=>{let e=s(t,7);return e+Kt(e)}},nr={type:"rut",name:{en:"Tax Registry (RUT)",es:"Registro \xDAnico Tributario (RUT)"},example:"211234560019",checksum:!0,sources:["https://www.agesic.gub.uy/innovaportal/file/1634/1/modelo_de_datos.pdf","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/uy/rut.py"],chars:/^[0-9]*$/,shape:/^\d{12}$/,check:t=>{if(t.length!==12)return a("A RUT","12 digits");let e=Number(t.slice(0,2));return e<1||e>22?n("invalid_format","The first two digits of a RUT go from 01 to 22."):t.slice(2,8)==="000000"?n("invalid_format","Digits 3 to 8 of a RUT cannot be 000000."):t.slice(8,11)!=="001"?n("invalid_format","Digits 9 to 11 of a RUT are 001."):Wt(t.slice(0,11))!==t[11]?u("RUT"):null},format:t=>t,generate:t=>C(()=>{let e=p(c(t,1,22))+s(t,6)+"001",r=Wt(e);return r===null?null:e+r})},Xt={code:"UY",name:{en:"Uruguay",es:"Uruguay"},documents:[ir,nr]};var or={V:4,E:8,J:12,P:16,G:20};function Qt(t,e){return"00987654321"[(or[t]+m(d(e),[3,2,7,6,5,4,3,2]))%11]}var sr={type:"cedula",name:{en:"Identity card (c\xE9dula)",es:"C\xE9dula de identidad"},example:"V-12.345.678",checksum:!1,sources:["https://www.saime.gob.ve/"],note:"No check digit exists: V or E followed by up to 9 digits.",chars:/^[0-9VE]*$/,shape:/^[VE]\d{5,9}$/,check:t=>/^[VE]/.test(t)?/^[VE]\d+$/.test(t)?t.length<6||t.length>10?a("A c\xE9dula","5 to 9 digits after the letter"):t[1]==="0"?n("invalid_format","The number of a c\xE9dula does not start with 0."):null:n("invalid_format","After V or E a c\xE9dula has only digits."):n("invalid_format","A c\xE9dula starts with V (Venezuelan) or E (foreigner)."),format:t=>`${t[0]}-${y(t.slice(1))}`,generate:t=>f(t,["V","V","E"])+s(t,c(t,7,8))},cr={type:"rif",name:{en:"Tax Information Registry (RIF)",es:"Registro de Informaci\xF3n Fiscal (RIF)"},example:"J-12345678-4",checksum:!0,sources:["https://www.seniat.gob.ve/","https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/ve/rif.py"],chars:/^[0-9VEJPG]*$/,shape:/^[VEJPG]\d{9}$/,check:t=>t.length!==10?a("A RIF","a letter and 9 digits"):/^[VEJPG]\d{9}$/.test(t)?Qt(t[0],t.slice(1,9))!==t[9]?u("RIF"):null:n("invalid_format","A RIF is V, E, J, P or G followed by 9 digits."),format:t=>`${t[0]}-${t.slice(1,9)}-${t[9]}`,generate:t=>{let e=f(t,["V","E","J","J","G"]),r=s(t,8,!0);return e+r+Qt(e,r)}},qt={code:"VE",name:{en:"Venezuela",es:"Venezuela"},documents:[sr,cr]};var te=[Ht,kt,xt,_t,st,Ft,Ut,ut,nt,qt,Dt,Zt,X,rt,W,Xt,zt,tt];var ar="0.1.0",N=Z(te);function ee(t){if(t===null||typeof t!="object")throw new TypeError('latam-ids: pass an options object, e.g. { country: "SV", type: "dui" }.');return t}function w(t,e){let{country:r,type:i}=ee(e);return z(v(N,r),t,i)}function ur(t,e){return w(t,e).valid}function lr(t,e){return w(t,e).normalized}function mr(t,e){let r=w(t,e);return r.formatted??r.normalized}function dr(t,e={}){let{country:r}=e??{},i=r==null?N.countries:[v(N,r)];return M(i,t)}function fr(t,e){let{visible:r=4}=e??{};return J(w(t,e),r)}function pr(){return G(N.countries)}function hr(t,e=Math.random){let{country:r,type:i}=ee(t);return Y(A(v(N,r),i),e)}return ae(gr);})();
+    </script>
+    <!-- latam-ids:end -->
+
+    <script>
+      (() => {
+        const L = window.LatamIds;
+        const T = {
+          en: {
+            tagline: "Validate, normalize, format and mask Latin American ID and tax numbers.",
+            country: "Country",
+            type: "Document",
+            auto: "Detect automatically",
+            number: "Number",
+            example: "Valid example",
+            clear: "Clear",
+            valid: "Valid",
+            invalid: "Not valid",
+            waiting: "Type a number, or press “Valid example”.",
+            detected: "Detected",
+            noType: "Does not look like any supported document",
+            normalized: "Normalized",
+            formatted: "Formatted",
+            masked: "Masked",
+            alsoPossible: "Also possible",
+            document: "Document",
+            exampleCol: "Example (synthetic)",
+            checkDigit: "Check digit",
+            yes: "yes",
+            no: "no (format only)",
+            docsTitle: (c) => `Documents of ${c}`,
+            privacy: "Runs entirely in your browser. Nothing is sent anywhere.",
+            footer: "Valid means the number is possible, not that it exists or who it belongs to.",
+            synthetic: "Synthetic number generated with the document's own rules: it is nobody's.",
+            switchTo: "Español",
+          },
+          es: {
+            tagline: "Valida, normaliza, formatea y enmascara documentos de identidad y fiscales de Latinoamérica.",
+            country: "País",
+            type: "Documento",
+            auto: "Detectar automáticamente",
+            number: "Número",
+            example: "Ejemplo válido",
+            clear: "Limpiar",
+            valid: "Válido",
+            invalid: "No válido",
+            waiting: "Escribe un número o presiona “Ejemplo válido”.",
+            detected: "Detectado",
+            noType: "No parece ningún documento soportado",
+            normalized: "Normalizado",
+            formatted: "Formateado",
+            masked: "Enmascarado",
+            alsoPossible: "También podría ser",
+            document: "Documento",
+            exampleCol: "Ejemplo (sintético)",
+            checkDigit: "Dígito verificador",
+            yes: "sí",
+            no: "no (solo formato)",
+            docsTitle: (c) => `Documentos de ${c}`,
+            privacy: "Funciona por completo en tu navegador. No se envía nada a ningún lado.",
+            footer: "Válido significa que el número es posible, no que exista ni a quién pertenece.",
+            synthetic: "Número sintético generado con las reglas del documento: no es de nadie.",
+            switchTo: "English",
+          },
+        };
+        const REASONS_ES = {
+          empty: "El valor está vacío.",
+          invalid_chars: "Tiene caracteres que este documento no admite.",
+          invalid_length: "La cantidad de caracteres no es la correcta.",
+          invalid_format: "La estructura no corresponde a este documento.",
+          invalid_checksum: "El dígito verificador no coincide.",
+          invalid_date: "La fecha que contiene el número no es válida.",
+          unknown_type: "No parece ningún documento soportado de este país.",
+        };
+
+        const $ = (id) => document.getElementById(id);
+        const els = {
+          country: $("country"),
+          type: $("type"),
+          value: $("value"),
+          result: $("result"),
+          docs: $("docs"),
+          lang: $("lang"),
+        };
+        const docs = L.list();
+        const countries = [...new Map(docs.map((d) => [d.country, d.countryName])).entries()];
+        let lang = "en";
+        let note = "";
+
+        const esc = (s) =>
+          String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+        const t = (key) => T[lang][key];
+        const docName = (country, type) => {
+          const d = docs.find((x) => x.country === country && x.type === type);
+          return d ? d.name[lang] : type;
+        };
+
+        function fillCountries() {
+          const selected = els.country.value || "SV";
+          els.country.innerHTML = countries
+            .map(([code, name]) => `<option value="${code}">${esc(name[lang])} (${code})</option>`)
+            .join("");
+          els.country.value = selected;
+        }
+
+        function fillTypes() {
+          const selected = els.type.value;
+          const own = docs.filter((d) => d.country === els.country.value);
+          els.type.innerHTML =
+            `<option value="">${esc(t("auto"))}</option>` +
+            own.map((d) => `<option value="${d.type}">${esc(d.name[lang])}</option>`).join("");
+          els.type.value = own.some((d) => d.type === selected) ? selected : "";
+        }
+
+        function fillDocs() {
+          const country = els.country.value;
+          const name = countries.find(([c]) => c === country)[1][lang];
+          $("docs-title").textContent = t("docsTitle")(name);
+          els.docs.innerHTML = docs
+            .filter((d) => d.country === country)
+            .map(
+              (d) =>
+                `<tr><td>${esc(d.name[lang])}</td><td><code>${esc(d.example)}</code></td><td>${esc(
+                  d.checksum ? t("yes") : t("no"),
+                )}</td></tr>`,
+            )
+            .join("");
+        }
+
+        function render() {
+          const value = els.value.value;
+          const country = els.country.value;
+          const type = els.type.value || undefined;
+          if (value.trim() === "") {
+            els.result.innerHTML = `<p class="muted" style="margin:0">${esc(t("waiting"))}</p>`;
+            return;
+          }
+          const r = L.validate(value, { country, type });
+          const others = type ? [] : L.detect(value, { country }).slice(1);
+          const reason = r.errors[0]
+            ? lang === "es"
+              ? REASONS_ES[r.errors[0].code]
+              : r.errors[0].message
+            : "";
+          const title = r.type
+            ? `${esc(t("detected"))}: ${esc(docName(r.country, r.type))}`
+            : esc(t("noType"));
+          const masked = r.type ? L.mask(value, { country, type: r.type }) : "";
+          els.result.innerHTML = `
+            <div class="status">
+              <span class="badge ${r.valid ? "ok" : "bad"}">${esc(r.valid ? t("valid") : t("invalid"))}</span>
+              <span>${title}</span>
+            </div>
+            ${reason ? `<p class="reason">${esc(reason)} <span class="muted">(${esc(r.errors[0].code)})</span></p>` : ""}
+            <dl>
+              <dt>${esc(t("normalized"))}</dt><dd>${esc(r.normalized || "—")}</dd>
+              <dt>${esc(t("formatted"))}</dt><dd>${esc(r.formatted || "—")}</dd>
+              <dt>${esc(t("masked"))}</dt><dd>${esc(masked || "—")}</dd>
+            </dl>
+            ${
+              others.length
+                ? `<div class="chips"><span class="muted">${esc(t("alsoPossible"))}:</span>${others
+                    .map(
+                      (c) =>
+                        `<span class="chip${c.valid ? " valid" : ""}">${esc(docName(c.country, c.type))}${
+                          c.valid ? " ✓" : ""
+                        }</span>`,
+                    )
+                    .join("")}</div>`
+                : ""
+            }
+            ${note ? `<p class="muted" style="margin:10px 0 0;font-size:.85rem">${esc(note)}</p>` : ""}`;
+        }
+
+        function applyLanguage() {
+          document.documentElement.lang = lang;
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            el.textContent = t(el.dataset.i18n);
+          });
+          els.lang.textContent = lang === "en" ? "ES" : "EN";
+          els.lang.setAttribute("aria-label", t("switchTo"));
+          if (note) note = t("synthetic");
+          fillCountries();
+          fillTypes();
+          fillDocs();
+          render();
+        }
+
+        els.lang.addEventListener("click", () => {
+          lang = lang === "en" ? "es" : "en";
+          applyLanguage();
+        });
+        els.country.addEventListener("change", () => {
+          note = "";
+          fillTypes();
+          fillDocs();
+          render();
+        });
+        els.type.addEventListener("change", () => {
+          note = "";
+          render();
+        });
+        els.value.addEventListener("input", () => {
+          note = "";
+          render();
+        });
+        $("example").addEventListener("click", () => {
+          const own = docs.filter((d) => d.country === els.country.value);
+          const type = els.type.value || own[Math.floor(Math.random() * own.length)].type;
+          els.value.value = L.generate({ country: els.country.value, type });
+          note = t("synthetic");
+          render();
+        });
+        $("clear").addEventListener("click", () => {
+          els.value.value = "";
+          note = "";
+          render();
+          els.value.focus();
+        });
+
+        applyLanguage();
+      })();
+    </script>
+  </body>
+</html>
