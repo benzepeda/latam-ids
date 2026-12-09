@@ -18,6 +18,7 @@ export interface DocumentTypes {
   CR: "cedula" | "cedula_juridica" | "dimex" | "nite";
   DO: "cedula" | "rnc";
   EC: "cedula" | "ruc";
+  ES: "dni" | "nie" | "cif";
   GT: "cui" | "nit";
   HN: "dni" | "rtn";
   MX: "rfc" | "curp";

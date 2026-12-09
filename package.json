@@ -245,6 +245,16 @@
         "default": "./dist/ca.cjs"
       }
     },
+    "./es": {
+      "import": {
+        "types": "./dist/es.d.ts",
+        "default": "./dist/es.js"
+      },
+      "require": {
+        "types": "./dist/es.d.cts",
+        "default": "./dist/es.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "bin": {

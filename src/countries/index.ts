@@ -7,6 +7,7 @@ import { co } from "./co";
 import { cr } from "./cr";
 import { do_ } from "./do";
 import { ec } from "./ec";
+import { es } from "./es";
 import { gt } from "./gt";
 import { hn } from "./hn";
 import { mx } from "./mx";
@@ -44,6 +45,7 @@ export const ALL_COUNTRIES = [
   br,
   us,
   ca,
+  es,
 ];
 
-export { ar, bo, br, ca, cl, co, cr, do_, ec, gt, hn, mx, ni, pa, pe, py, sv, us, uy, ve };
+export { ar, bo, br, ca, cl, co, cr, do_, ec, es, gt, hn, mx, ni, pa, pe, py, sv, us, uy, ve };

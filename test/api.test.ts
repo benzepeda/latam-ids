@@ -136,9 +136,9 @@ describe("mask()", () => {
 describe("list()", () => {
   const docs = list();
 
-  it("covers 20 countries and 42 document types", () => {
-    expect(new Set(docs.map((d) => d.country)).size).toBe(20);
-    expect(docs).toHaveLength(42);
+  it("covers 21 countries and 45 document types", () => {
+    expect(new Set(docs.map((d) => d.country)).size).toBe(21);
+    expect(docs).toHaveLength(45);
   });
 
   it("has names in English and Spanish, an example, a checksum flag and sources", () => {
@@ -200,6 +200,9 @@ describe("single-digit changes", () => {
     "AR cuit",
     "UY rut",
     "CA sin",
+    "ES dni",
+    "ES nie",
+    "ES cif",
   ];
 
   for (const d of list().filter((x) => x.checksum)) {
