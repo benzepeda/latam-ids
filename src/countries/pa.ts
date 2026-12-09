@@ -46,11 +46,9 @@ function checkCedula(n: string) {
   if (!n.includes("-")) return fail("invalid_format", HYPHENS);
   const m = CEDULA_RE.exec(n);
   if (!m) {
-    return /^[^-]+-\d+-\d+$/.test(n) && /^(?:PE|E|N|\d{1,2}(?:AV|PI)?)-/.test(n)
-      ? lengthError(
-          "The parts of a cédula",
-          "a prefix 1-13, PE, E or N, up to 4 digits of tomo and up to 6 of asiento",
-        )
+    const parts = /^(PE|E|N|(?:1[0-3]|[1-9])(?:AV|PI)?)-(\d+)-(\d+)$/.exec(n);
+    return parts
+      ? lengthError("A cédula", "up to 4 digits of tomo and up to 6 of asiento")
       : fail(
           "invalid_format",
           "A cédula looks like 8-123-456, 8AV-123-456, PE-1-234, E-8-123456 or N-19-1234.",

@@ -31,7 +31,7 @@ export function retry(make: () => string | null): string {
     const out = make();
     if (out !== null) return out;
   }
-  /* c8 ignore next */
+  /* v8 ignore next */
   throw new Error("latam-ids: could not generate a number");
 }
 
