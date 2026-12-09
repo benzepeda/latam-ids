@@ -1,0 +1,41 @@
+name: Add a country / document
+description: Support a new country or a new document type
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Please **do not paste real document numbers** of people or companies. Use synthetic numbers or the examples the issuing agency publishes.
+  - type: input
+    id: country
+    attributes:
+      label: Country (ISO 3166-1 alpha-2)
+      placeholder: "e.g. CU, HT, JM"
+    validations:
+      required: true
+  - type: input
+    id: document
+    attributes:
+      label: Document
+      placeholder: "e.g. Carné de identidad"
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Rules
+      description: Length, allowed characters, official format with separators, structure (prefixes, regions, dates) and the check-digit algorithm, if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources (required)
+      description: Links to the issuing agency, the regulation or a widely used reference implementation. Without a source a check digit cannot be added.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Official examples
+      description: Example numbers published by the agency, if any.

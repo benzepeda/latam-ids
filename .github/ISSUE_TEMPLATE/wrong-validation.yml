@@ -1,0 +1,42 @@
+name: Wrong validation
+description: A number is accepted or rejected wrongly, or formatted wrongly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a real person's or company's document number.** Reproduce the problem with a synthetic number (`generate()` or the demo's "Valid example" button) or an example published by the agency. Security problems go to the Security tab → Report a vulnerability.
+  - type: input
+    id: call
+    attributes:
+      label: Call or CLI command
+      placeholder: 'validate("01234567-8", { country: "SV", type: "dui" })'
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What you got
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source (required)
+      description: The official page, regulation or reference that shows the expected behaviour.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and runtime
+      placeholder: "latam-ids 0.1.0, Node 22 / Deno 2 / Bun 1 / browser"
+    validations:
+      required: true
